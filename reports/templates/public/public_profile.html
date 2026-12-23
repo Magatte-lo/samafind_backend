@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SamaFind — Objet retrouvé</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f0f4ff; margin: 0; color: #1a1a1a; }
+    .header { background: linear-gradient(135deg, #1a3a8f, #2b57c4); color: white; padding: 2rem 1rem; text-align: center; }
+    .header h1 { margin: 0; font-size: 1.6rem; }
+    .header p { margin: .4rem 0 0; opacity: .85; font-size: .95rem; }
+    .container { max-width: 520px; margin: -1.5rem auto 2rem; padding: 0 1rem; }
+    .card { background: white; border-radius: 16px; padding: 1.5rem; box-shadow: 0 8px 24px rgba(26, 58, 143, 0.12); margin-bottom: 1rem; }
+    .card h2 { margin: 0 0 .5rem; color: #1a3a8f; font-size: 1.2rem; }
+    .profile-name { font-size: 1.1rem; font-weight: 600; margin: .3rem 0; }
+    .profile-institution { color: #555; font-size: .95rem; margin: .2rem 0; }
+    .custom-message { background: #eaf1ff; border-left: 4px solid #2b57c4; padding: .8rem 1rem; border-radius: 6px; margin: 1rem 0; font-style: italic; }
+    .form-control { width: 100%; padding: .7rem; border: 1px solid #cfd8e8; border-radius: 8px; font-size: 1rem; margin-bottom: .8rem; font-family: inherit; }
+    .form-control:focus { outline: none; border-color: #2b57c4; box-shadow: 0 0 0 3px rgba(43, 87, 196, .15); }
+    label { display: block; font-weight: 600; margin-bottom: .3rem; font-size: .9rem; color: #333; }
+    button { background: #2b57c4; color: white; border: none; padding: .9rem 1.2rem; border-radius: 10px; font-size: 1rem; font-weight: 600; cursor: pointer; width: 100%; }
+    button:hover { background: #1a3a8f; }
+    .success { background: #d4f5dd; border-left: 4px solid #1a8f3a; padding: .8rem 1rem; border-radius: 6px; margin-bottom: 1rem; }
+    .errorlist { color: #b00; font-size: .85rem; margin: -.4rem 0 .8rem; padding: 0; list-style: none; }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <h1>SamaFind</h1>
+    <p>Scanne. Trouve. Récupère.</p>
+  </div>
+
+  <div class="container">
+    {% if messages %}
+      {% for msg in messages %}
+        <div class="success">{{ msg }}</div>
+      {% endfor %}
+    {% endif %}
+
+    <div class="card">
+      <h2>Objet retrouvé</h2>
+      <p>Cette personne a enregistré un objet avec SamaFind. Merci de l'aider à le récupérer.</p>
+      <div class="profile-name">{{ profile.public_name }}</div>
+      {% if profile.public_institution %}
+        <div class="profile-institution">📍 {{ profile.public_institution }}</div>
+      {% endif %}
+      {% if profile.custom_message %}
+        <div class="custom-message">« {{ profile.custom_message }} »</div>
+      {% endif %}
+    </div>
+
+    <div class="card">
+      <h2>Signaler cet objet</h2>
+      <form method="post" action="{% url 'public_report' token=qr.unique_token %}">
+        {% csrf_token %}
+        {% for field in form %}
+          <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+          {{ field }}
+          {% if field.errors %}
+            <ul class="errorlist">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+          {% endif %}
+        {% endfor %}
+        <button type="submit">Envoyer le signalement</button>
+      </form>
+    </div>
+  </div>
+</body>
+</html>
